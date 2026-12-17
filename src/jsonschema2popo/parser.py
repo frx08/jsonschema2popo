@@ -350,7 +350,11 @@ class Parser:
         if pointer:
             self._resolved[pointer] = ref
         used = set(self._reserved)
-        names = {key: unique(property_name(key, self.snake_case), used) for key in properties}
+        names = {}
+        for key in properties:
+            name = property_name(key, self.snake_case)
+            # A property called like a class would hide the class in the type hints.
+            names[key] = unique(f"{name}_" if name in self._names else name, used)
         nested: Code = []
         # Names of the loop variables of __post_init__ and of validate.
         checked: Scope = {}

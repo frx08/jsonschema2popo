@@ -18,6 +18,7 @@ from jsonschema2popo import SchemaError, generate
 
 # Names that are keywords, builtins, or that the generated code uses itself.
 NAMES = [
+    "D0", "D1", "FuzzRoot",
     "a", "b", "name", "camelCase", "snake_case", "UPPER", "my-prop", "x y", "1st", "", "ünï",
     "class", "def", "None", "type", "list", "dict", "str", "int", "bool", "float", "id",
     "property", "classmethod", "self", "cls", "value", "data", "obj", "key", "item", "items",

@@ -300,6 +300,8 @@ def test_awkward_names(build):
             "property": {"type": "string"},
             "classmethod": {"type": "string"},
             "none": {"$ref": "#/definitions/None"},
+            "ABC": {"$ref": "#/definitions/a~1b~0c"},
+            "MySchemaTitle": {"type": "string"},
             "slash": {"$ref": "#/definitions/a~1b~0c"},
         },
     }
@@ -307,12 +309,13 @@ def test_awkward_names(build):
     for name in ("None_", "Model2dPoint", "ABC", "Any_2", "MySchemaTitle", "MySchemaTitle_2"):
         assert isinstance(getattr(m, name), type), name
     data = dict.fromkeys(schema["properties"], "v")
-    data.update(list=["v"], none={"x": "v"}, slash={"x": 1})
+    data.update(list=["v"], none={"x": "v"}, slash={"x": 1}, ABC={"x": 2})
     obj = m.MySchemaTitle_2.from_dict(data)
     assert obj.as_dict() == data
     assert obj.class_ == obj.my_prop == obj.my_prop_2 == obj.field_1st == obj.id == "v"
     assert obj.private == obj.as_dict_2 == obj.self_2 == obj.cafe == obj.field == obj.str_ == "v"
     assert obj.property_ == obj.classmethod_ == "v" and obj.list_ == ["v"]
+    assert obj.ABC_.x == 2 and obj.MySchemaTitle_ == "v"  # named like classes
 
 
 def test_snake_case_keeps_the_json_keys(build):

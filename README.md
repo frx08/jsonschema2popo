@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/frx08/jsonschema2popo/actions/workflows/ci.yml/badge.svg)](https://github.com/frx08/jsonschema2popo/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/jsonschema2popo)](https://pypi.org/project/jsonschema2popo/)
-[![Python](https://img.shields.io/pypi/pyversions/jsonschema2popo)](https://pypi.org/project/jsonschema2popo/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE.txt)
+[![Python 3.10+](https://raw.githubusercontent.com/frx08/jsonschema2popo/main/.github/badges/python.svg)](pyproject.toml)
+[![License: MIT](https://raw.githubusercontent.com/frx08/jsonschema2popo/main/.github/badges/license.svg)](LICENSE.txt)
 
 Generate plain Python classes ("Plain Old Python Objects") from a JSON Schema.
 

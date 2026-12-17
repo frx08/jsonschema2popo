@@ -21,6 +21,7 @@ pip install -e ".[dev]"
 
 ```
 pytest                      # tests, including the property-based ones
+pytest --cov                # the same, with the coverage report
 ruff check . && ruff format --check .
 mypy
 ```
