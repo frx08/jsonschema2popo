@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jsonschema2popo"
+dynamic = ["version"]
+description = "Generate plain Python classes from a JSON Schema"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.txt"]
+requires-python = ">=3.10"
+authors = [{ name = "cruc.io", email = "frx089@gmail.com" }]
+keywords = ["json-schema", "code-generator", "python", "codegen", "popo"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Code Generators",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+dependencies = ["Jinja2>=3.1.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.9", "mypy>=1.10"]
+
+[project.urls]
+Homepage = "https://github.com/frx08/jsonschema2popo"
+Issues = "https://github.com/frx08/jsonschema2popo/issues"
+Changelog = "https://github.com/frx08/jsonschema2popo/blob/main/CHANGELOG.md"
+
+[project.scripts]
+jsonschema2popo = "jsonschema2popo.cli:main"
+
+[tool.hatch.version]
+path = "src/jsonschema2popo/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "CHANGELOG.md", "LICENSE.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C4", "RUF"]
+
+[tool.mypy]
+strict = true
+files = ["src"]

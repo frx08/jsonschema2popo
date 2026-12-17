@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Order",
+  "description": "An order placed by a customer.",
+  "type": "object",
+  "definitions": {
+    "status": {
+      "description": "Where the order is in its life cycle.",
+      "type": "string",
+      "enum": ["new", "paid", "shipped"]
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "street": { "type": "string" },
+        "city": { "type": "string" },
+        "zipCode": { "type": "string" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "description": "Stock keeping unit." },
+        "quantity": { "type": "integer", "default": 1 },
+        "unit-price": { "type": "number" },
+        "size": { "type": "string", "enum": ["S", "M", "L"] }
+      }
+    }
+  },
+  "properties": {
+    "id": { "type": "integer" },
+    "status": { "$ref": "#/definitions/status", "default": "new" },
+    "shipTo": { "$ref": "#/definitions/address" },
+    "items": { "type": "array", "items": { "$ref": "#/definitions/item" } },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "notes": { "type": ["string", "null"] }
+  }
+}
