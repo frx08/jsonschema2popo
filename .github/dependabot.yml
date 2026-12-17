@@ -2,6 +2,8 @@ version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    # the requirements are minimum versions: raise them only when a release needs it
+    versioning-strategy: increase-if-necessary
     schedule:
       interval: monthly
   - package-ecosystem: github-actions
