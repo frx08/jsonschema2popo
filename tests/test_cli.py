@@ -109,3 +109,24 @@ def test_example_is_up_to_date(capsys):
     """examples/model.py is what the README shows: keep it in sync with the generator."""
     assert main(["--snake-case", "-o", "-", str(EXAMPLES / "schema.json")]) == 0
     assert capsys.readouterr().out == (EXAMPLES / "model.py").read_text()
+
+
+def test_check(schema_file, tmp_path, capsys):
+    output = tmp_path / "out.py"
+    assert main(["--check", "-o", str(output), str(schema_file)]) == 1
+    assert not output.exists()
+    assert "is not up to date" in capsys.readouterr().err
+    assert main(["-o", str(output), str(schema_file)]) == 0
+    assert main(["--check", "-o", str(output), str(schema_file)]) == 0
+    assert main(["--check", "--snake-case", "-o", str(output), str(schema_file)]) == 1
+
+
+def test_style_formats_and_file_refs(tmp_path, capsys):
+    (tmp_path / "when.json").write_text('{"type": "string", "format": "date"}')
+    schema = {"type": "object", "properties": {"when": {"$ref": "when.json"}}}
+    (tmp_path / "s.json").write_text(json.dumps(schema))
+    assert main(["-o", "-", "--style", "dataclasses", str(tmp_path / "s.json")]) == 0
+    code = capsys.readouterr().out
+    assert "@dataclasses.dataclass" in code and "when: datetime.date | None = None" in code
+    assert main(["-o", "-", "--no-formats", str(tmp_path / "s.json")]) == 0
+    assert "datetime" not in capsys.readouterr().out

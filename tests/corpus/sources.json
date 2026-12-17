@@ -1,0 +1,47 @@
+[
+  {
+    "name": "package.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/package.json",
+    "sha256": "71bc04c4b8ddbdaf9f35a46a3f8de2b3113919e76a5303529e79a8c0afa35451"
+  },
+  {
+    "name": "tsconfig.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/tsconfig.json",
+    "sha256": "f856946df4e5363a5f204a562c4af7f65645443396d5093c40d83fa3c6ca7ea4"
+  },
+  {
+    "name": "github-workflow.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/github-workflow.json",
+    "sha256": "dc7058e3ec7d8bd25530d63120544f2b0b8331c0ca34db0ec0850fe8e8aa5560"
+  },
+  {
+    "name": "dependabot-2.0.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/dependabot-2.0.json",
+    "sha256": "891027089ecaeaf235ba78fa6ec255542a49465e6cb71ffb92606a2d9edbc1ea"
+  },
+  {
+    "name": "pyproject.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/pyproject.json",
+    "sha256": "5d6fed9733daa6feba52e53f4159288fb470ad526906456591e286ada2fdc61f"
+  },
+  {
+    "name": "cargo.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/cargo.json",
+    "sha256": "1c6fe69729cb1dd2afb3602a4c91d82a6ed3b4800bf98119766dec1f7877105f"
+  },
+  {
+    "name": "eslintrc.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/eslintrc.json",
+    "sha256": "2e7bf9df71bef201db128b6287c9d8b89bad4e7f8aa839d224e9c42141bb4e09"
+  },
+  {
+    "name": "prettierrc.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/prettierrc.json",
+    "sha256": "a5f9c7ed250e12c1b5fb7f0a2ae1b03e064513b40be96688cd2517925f42a6f0"
+  },
+  {
+    "name": "babelrc.json",
+    "url": "https://raw.githubusercontent.com/SchemaStore/schemastore/bad5434528548166091c6322e14a792b018cc386/src/schemas/json/babelrc.json",
+    "sha256": "716c6e5f2caefbf1dc5fc3ce1e74469357b6aa3e1f76f66e310ad14ae78ffc40"
+  }
+]

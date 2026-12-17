@@ -2,8 +2,30 @@
 
 from __future__ import annotations
 
+import datetime
 import enum
 from typing import Any
+
+
+def _at(path: str, function: Any, *args: Any) -> Any:
+    """Call function, adding to its errors where the value is in the document."""
+    try:
+        return function(*args)
+    except (TypeError, ValueError) as error:
+        kind = TypeError if isinstance(error, TypeError) else ValueError
+        raise kind(f"{path}: {error}") from None
+
+
+def _parse(cls: Any, value: Any) -> Any:
+    """Return value as a date, time or UUID, parsing it if it is text."""
+    if type(value) is cls:
+        return value
+    if not isinstance(value, str):
+        raise TypeError(f"expected {cls.__name__} or str, not {type(value).__name__}")
+    if hasattr(cls, "fromisoformat"):
+        # Python 3.10 does not read the "Z" suffix of UTC times.
+        return cls.fromisoformat(value[:-1] + "+00:00" if value.endswith(("Z", "z")) else value)
+    return cls(value)
 
 
 class Status(enum.Enum):
@@ -68,15 +90,32 @@ class Address:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Address:
-        """Build an instance from a dict, such as the result of json.loads."""
+        """Build an instance from a dict, such as the result of json.loads.
+
+        Raises TypeError or ValueError, saying where, if the dict does not fit the class.
+        """
+        if not isinstance(data, dict):
+            raise TypeError(f"expected an object, not {type(data).__name__}")
         obj = cls()
-        if data.get("street") is not None:
-            obj.street = data["street"]
-        if data.get("city") is not None:
-            obj.city = data["city"]
-        if data.get("zipCode") is not None:
-            obj.zip_code = data["zipCode"]
+        if (value := data.get("street")) is not None:
+            obj.street = value
+        if (value := data.get("city")) is not None:
+            obj.city = value
+        if (value := data.get("zipCode")) is not None:
+            obj.zip_code = value
+        known = {"street", "city", "zipCode"}
+        for key in data:
+            if key not in known:
+                raise ValueError(f"{key} is not a property of Address")
         return obj
+
+    def validate(self) -> None:
+        """Check the required properties and every value, nested objects included.
+
+        Raises TypeError or ValueError, saying where, at the first problem.
+        """
+        for name in list(vars(self)):
+            setattr(self, name[1:], getattr(self, name))
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Address):
@@ -97,11 +136,13 @@ class Item:
         quantity: int | None = 1,
         unit_price: float | None = None,
         size: str | None = None,
+        additional_properties: dict[str, Any] | None = None,
     ) -> None:
         self.sku = sku
         self.quantity = quantity
         self.unit_price = unit_price
         self.size = size
+        self.additional_properties = additional_properties or {}
 
     @property
     def sku(self) -> str | None:
@@ -147,9 +188,20 @@ class Item:
                 raise ValueError(f"size must be one of {self.SIZE_VALUES}")
         self._size = value
 
+    @property
+    def additional_properties(self) -> dict[str, Any]:
+        """Properties that the schema allows but does not name."""
+        return self._additional_properties
+
+    @additional_properties.setter
+    def additional_properties(self, value: dict[str, Any]) -> None:
+        if not isinstance(value, dict):
+            raise TypeError("additional_properties must be dict")
+        self._additional_properties = value
+
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dict, leaving out the properties that are not set."""
-        data: dict[str, Any] = {}
+        data: dict[str, Any] = dict(self._additional_properties)
         if self._sku is not None:
             data["sku"] = self._sku
         if self._quantity is not None:
@@ -162,17 +214,38 @@ class Item:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Item:
-        """Build an instance from a dict, such as the result of json.loads."""
+        """Build an instance from a dict, such as the result of json.loads.
+
+        Raises TypeError or ValueError, saying where, if the dict does not fit the class.
+        """
+        if not isinstance(data, dict):
+            raise TypeError(f"expected an object, not {type(data).__name__}")
         obj = cls()
-        if data.get("sku") is not None:
-            obj.sku = data["sku"]
-        if data.get("quantity") is not None:
-            obj.quantity = data["quantity"]
-        if data.get("unit-price") is not None:
-            obj.unit_price = data["unit-price"]
-        if data.get("size") is not None:
-            obj.size = data["size"]
+        if (value := data.get("sku")) is not None:
+            obj.sku = value
+        if (value := data.get("quantity")) is not None:
+            obj.quantity = value
+        if (value := data.get("unit-price")) is not None:
+            obj.unit_price = value
+        if (value := data.get("size")) is not None:
+            obj.size = value
+        known = {"sku", "quantity", "unit-price", "size"}
+        obj.additional_properties = {key: item for key, item in data.items() if key not in known}
+        for name in ("sku",):
+            if getattr(obj, name) is None:
+                raise ValueError(f"{name} is required")
         return obj
+
+    def validate(self) -> None:
+        """Check the required properties and every value, nested objects included.
+
+        Raises TypeError or ValueError, saying where, at the first problem.
+        """
+        for name in ("sku",):
+            if getattr(self, name) is None:
+                raise ValueError(f"{name} is required")
+        for name in list(vars(self)):
+            setattr(self, name[1:], getattr(self, name))
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Item):
@@ -190,18 +263,22 @@ class Order:
     def __init__(
         self,
         id: int | None = None,
+        placed: datetime.datetime | str | None = None,
         status: Status | str | None = "new",
         ship_to: Address | None = None,
         items: list[Item] | None = None,
         tags: list[str] | None = None,
         notes: str | None = None,
+        additional_properties: dict[str, Any] | None = None,
     ) -> None:
         self.id = id
+        self.placed = placed
         self.status = status
         self.ship_to = ship_to
         self.items = items
         self.tags = tags
         self.notes = notes
+        self.additional_properties = additional_properties or {}
 
     @property
     def id(self) -> int | None:
@@ -214,14 +291,20 @@ class Order:
         self._id = value
 
     @property
+    def placed(self) -> datetime.datetime | None:
+        return self._placed
+
+    @placed.setter
+    def placed(self, value: datetime.datetime | str | None) -> None:
+        self._placed = None if value is None else _parse(datetime.datetime, value)
+
+    @property
     def status(self) -> Status | None:
         return self._status
 
     @status.setter
     def status(self, value: Status | str | None) -> None:
-        if value is not None:
-            value = Status(value)
-        self._status = value
+        self._status = None if value is None else Status(value)
 
     @property
     def ship_to(self) -> Address | None:
@@ -242,9 +325,9 @@ class Order:
         if value is not None:
             if not isinstance(value, list):
                 raise TypeError("items must be list")
-            for item in value:
+            for index, item in enumerate(value):
                 if not isinstance(item, Item):
-                    raise TypeError("items must contain only Item")
+                    raise TypeError(f"items[{index}] must be Item")
         self._items = value
 
     @property
@@ -256,9 +339,9 @@ class Order:
         if value is not None:
             if not isinstance(value, list):
                 raise TypeError("tags must be list")
-            for item in value:
+            for index, item in enumerate(value):
                 if not isinstance(item, str):
-                    raise TypeError("tags must contain only str")
+                    raise TypeError(f"tags[{index}] must be str")
         self._tags = value
 
     @property
@@ -271,11 +354,24 @@ class Order:
             raise TypeError("notes must be str")
         self._notes = value
 
+    @property
+    def additional_properties(self) -> dict[str, Any]:
+        """Properties that the schema allows but does not name."""
+        return self._additional_properties
+
+    @additional_properties.setter
+    def additional_properties(self, value: dict[str, Any]) -> None:
+        if not isinstance(value, dict):
+            raise TypeError("additional_properties must be dict")
+        self._additional_properties = value
+
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dict, leaving out the properties that are not set."""
-        data: dict[str, Any] = {}
+        data: dict[str, Any] = dict(self._additional_properties)
         if self._id is not None:
             data["id"] = self._id
+        if self._placed is not None:
+            data["placed"] = self._placed.isoformat()
         if self._status is not None:
             data["status"] = self._status.value
         if self._ship_to is not None:
@@ -290,21 +386,53 @@ class Order:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Order:
-        """Build an instance from a dict, such as the result of json.loads."""
+        """Build an instance from a dict, such as the result of json.loads.
+
+        Raises TypeError or ValueError, saying where, if the dict does not fit the class.
+        """
+        if not isinstance(data, dict):
+            raise TypeError(f"expected an object, not {type(data).__name__}")
         obj = cls()
-        if data.get("id") is not None:
-            obj.id = data["id"]
-        if data.get("status") is not None:
-            obj.status = data["status"]
-        if data.get("shipTo") is not None:
-            obj.ship_to = Address.from_dict(data["shipTo"])
-        if data.get("items") is not None:
-            obj.items = [Item.from_dict(item) for item in data["items"]]
-        if data.get("tags") is not None:
-            obj.tags = data["tags"]
-        if data.get("notes") is not None:
-            obj.notes = data["notes"]
+        if (value := data.get("id")) is not None:
+            obj.id = value
+        if (value := data.get("placed")) is not None:
+            obj.placed = value
+        if (value := data.get("status")) is not None:
+            obj.status = value
+        if (value := data.get("shipTo")) is not None:
+            obj.ship_to = _at("ship_to", Address.from_dict, value)
+        if (value := data.get("items")) is not None:
+            if isinstance(value, list):
+                value = [
+                    _at(f"items[{index}]", Item.from_dict, item) for index, item in enumerate(value)
+                ]
+            obj.items = value
+        if (value := data.get("tags")) is not None:
+            obj.tags = value
+        if (value := data.get("notes")) is not None:
+            obj.notes = value
+        known = {"id", "placed", "status", "shipTo", "items", "tags", "notes"}
+        obj.additional_properties = {key: item for key, item in data.items() if key not in known}
+        for name in ("id",):
+            if getattr(obj, name) is None:
+                raise ValueError(f"{name} is required")
         return obj
+
+    def validate(self) -> None:
+        """Check the required properties and every value, nested objects included.
+
+        Raises TypeError or ValueError, saying where, at the first problem.
+        """
+        for name in ("id",):
+            if getattr(self, name) is None:
+                raise ValueError(f"{name} is required")
+        for name in list(vars(self)):
+            setattr(self, name[1:], getattr(self, name))
+        if self._ship_to is not None:
+            _at("ship_to", self._ship_to.validate)
+        if self._items is not None:
+            for index, item in enumerate(self._items):
+                _at(f"items[{index}]", item.validate)
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, Order):

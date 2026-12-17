@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from types import SimpleNamespace
+import sys
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -9,13 +10,15 @@ from jsonschema2popo import generate
 
 
 @pytest.fixture
-def build():
-    """Generate the module of a schema and return its namespace, with the code as ``_code``."""
+def build(monkeypatch):
+    """Generate the module of a schema and import it; its source code is in ``_code``."""
 
-    def _build(schema: dict[str, Any], **options: Any) -> SimpleNamespace:
+    def _build(schema: dict[str, Any], **options: Any) -> ModuleType:
         code = generate(schema, **options)
-        namespace: dict[str, Any] = {"__name__": "generated"}
-        exec(compile(code, "<generated>", "exec"), namespace)
-        return SimpleNamespace(_code=code, **namespace)
+        module = ModuleType("generated")
+        monkeypatch.setitem(sys.modules, "generated", module)  # dataclasses look it up
+        exec(compile(code, "<generated>", "exec"), module.__dict__)
+        module._code = code
+        return module
 
     return _build

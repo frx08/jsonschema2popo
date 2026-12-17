@@ -15,3 +15,6 @@ htmlcov/
 
 # default output of the command line tool
 /model.py
+
+# real-world schemas downloaded by tests/corpus/fetch.py
+/tests/corpus/schemas/

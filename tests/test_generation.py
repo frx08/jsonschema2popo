@@ -103,14 +103,15 @@ def test_round_trip_through_json(build):
     assert person != data
 
 
-def test_from_dict_keeps_defaults_and_ignores_unknown_keys(build):
-    person = build(PERSON).Person.from_dict({"name": None, "unknown": 1})
+def test_from_dict_keeps_defaults_and_treats_null_as_unset(build):
+    person = build(PERSON).Person.from_dict({"name": None})
     assert person.as_dict() == {"active": True}
 
 
 def test_repr(build):
     m = build(PERSON)
-    assert repr(m.Address(street="x")) == "Address(street='x', city=None)"
+    address = m.Address(street="x")
+    assert repr(address) == "Address(street='x', city=None, additional_properties={})"
 
 
 def test_descriptions_become_docstrings(build):
@@ -310,8 +311,8 @@ def test_awkward_names(build):
     obj = m.MySchemaTitle_2.from_dict(data)
     assert obj.as_dict() == data
     assert obj.class_ == obj.my_prop == obj.my_prop_2 == obj.field_1st == obj.id == "v"
-    assert obj.private == obj.as_dict_2 == obj.self_2 == obj.cafe == obj.field == obj.str == "v"
-    assert obj.property_ == obj.classmethod_ == "v"
+    assert obj.private == obj.as_dict_2 == obj.self_2 == obj.cafe == obj.field == obj.str_ == "v"
+    assert obj.property_ == obj.classmethod_ == "v" and obj.list_ == ["v"]
 
 
 def test_snake_case_keeps_the_json_keys(build):

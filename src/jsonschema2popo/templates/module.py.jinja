@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-{% if enums %}
-import enum
-{% endif %}
-{% if classes %}
-from typing import Any
-{% endif %}
+{% for line in imports %}
+{{ line }}
+{% endfor %}
+{% for helper in helpers %}
+
+
+{{ helper }}
+{% endfor %}
 {% for enum in enums %}
 
 
@@ -23,27 +25,43 @@ class {{ enum.name }}(enum.Enum):
 {% for model in classes %}
 
 
+{% if dataclasses %}
+@dataclasses.dataclass
+{% endif %}
 class {{ model.name }}:
 {% if model.doc %}
     {{ model.doc|block(4) }}
 
 {% endif %}
-{% for prop in model.properties if prop.const %}
-    {{ prop.const }} = {{ prop.enum_repr }}
+{% for constant in model.constants %}
+{{ constant|join("\n") }}
 {% if loop.last %}
 
 {% endif %}
 {% endfor %}
+{% if dataclasses %}
+{% for prop in model.fields %}
+    {{ prop.name }}: {{ prop.hint }} = {{ prop.default }}
+{% if prop.doc %}
+    {{ prop.doc|block(4) }}
+{% endif %}
+{% endfor %}
+{% if model.check %}
+
+    def __post_init__(self) -> None:
+{{ model.check|join("\n") }}
+{% endif %}
+{% else %}
     def __init__(
         self,
-{% for prop in model.properties %}
-        {{ prop.name }}: {{ prop.setter_hint }} = {{ prop.default }},
+{% for prop in model.fields %}
+        {{ prop.name }}: {{ prop.setter_hint }}{% if prop.key is none %} | None{% endif %} = {{ prop.default }},
 {% endfor %}
     ) -> None:
-{% for prop in model.properties %}
-        self.{{ prop.name }} = {{ prop.name }}
+{% for prop in model.fields %}
+        self.{{ prop.name }} = {{ prop.init }}
 {% endfor %}
-{% for prop in model.properties %}
+{% for prop in model.fields %}
 
     @property
     def {{ prop.name }}(self) -> {{ prop.hint }}:
@@ -54,27 +72,31 @@ class {{ model.name }}:
 
     @{{ prop.name }}.setter
     def {{ prop.name }}(self, value: {{ prop.setter_hint }}) -> None:
-        {{ prop.setter_lines|block(8) }}
+{{ prop.setter|join("\n") }}
 {% endfor %}
+{% endif %}
 
     def as_dict(self) -> dict[str, Any]:
         """Return a JSON-serializable dict, leaving out the properties that are not set."""
-        data: dict[str, Any] = {}
-{% for prop in model.properties %}
-        if self._{{ prop.name }} is not None:
-            data[{{ prop.key }}] = {{ prop.dump }}
-{% endfor %}
+{{ model.as_dict|join("\n") }}
         return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> {{ model.name }}:
-        """Build an instance from a dict, such as the result of json.loads."""
-        obj = cls()
-{% for prop in model.properties %}
-        if data.get({{ prop.key }}) is not None:
-            obj.{{ prop.name }} = {{ prop.load }}
-{% endfor %}
+        """Build an instance from a dict, such as the result of json.loads.
+
+        Raises TypeError or ValueError, saying where, if the dict does not fit the class.
+        """
+{{ model.from_dict|join("\n") }}
         return obj
+
+    def validate(self) -> None:
+        """Check the required properties and every value, nested objects included.
+
+        Raises TypeError or ValueError, saying where, at the first problem.
+        """
+{{ model.validate|join("\n") }}
+{% if not dataclasses %}
 
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, {{ model.name }}):
@@ -84,4 +106,5 @@ class {{ model.name }}:
     def __repr__(self) -> str:
         args = ", ".join(f"{key[1:]}={value!r}" for key, value in vars(self).items())
         return f"{{ model.name }}({args})"
+{% endif %}
 {% endfor %}

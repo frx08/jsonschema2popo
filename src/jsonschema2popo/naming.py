@@ -8,8 +8,12 @@ import unicodedata
 
 _WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+")
 _SEPARATORS = re.compile(r"[^0-9A-Za-z]+")
-# Builtins the generated classes use as decorators: a property must not shadow them.
-_DECORATORS = {"property", "classmethod"}
+# Names the body of a generated class uses, as decorators or in type hints:
+# a property called like one of them would shadow it.
+_SHADOWED = {
+    "property", "classmethod", "dataclasses",
+    "str", "int", "float", "bool", "list", "dict", "Any",
+}  # fmt: skip
 
 
 def _ascii(text: str) -> str:
@@ -42,7 +46,7 @@ def property_name(text: str, snake_case: bool = False) -> str:
         name = "field"
     if name[0].isdigit():
         name = "field_" + name
-    if keyword.iskeyword(name) or name in _DECORATORS:
+    if keyword.iskeyword(name) or name in _SHADOWED:
         name += "_"
     return name
 

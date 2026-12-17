@@ -39,4 +39,22 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
-      - run: pytest
+      - run: pytest --cov
+
+  corpus:
+    name: real-world schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[dev]"
+      - name: Download the schemas
+        run: python tests/corpus/fetch.py
+      - name: Generate, load and type-check a module for each schema
+        run: pytest tests/test_corpus.py
+      - name: Look for new bugs with more random schemas
+        run: pytest tests/test_fuzz.py
+        env:
+          HYPOTHESIS_MAX_EXAMPLES: "1000"

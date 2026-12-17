@@ -10,7 +10,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ._version import __version__
-from .generator import SchemaError, generate
+from .generator import STYLES, SchemaError, generate
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,6 +44,22 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FILE",
         help="Jinja template to use instead of the built-in one",
     )
+    parser.add_argument(
+        "--style",
+        choices=STYLES,
+        default=STYLES[0],
+        help="classes with validating properties, or dataclasses (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--no-formats",
+        action="store_true",
+        help="keep date-time, date, time and uuid strings as str",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="write nothing: exit with status 1 if the output file is not up to date",
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
@@ -51,18 +67,26 @@ def build_parser() -> argparse.ArgumentParser:
 def _generate(args: argparse.Namespace) -> int:
     try:
         if args.schema == "-":
-            text, source = sys.stdin.read(), None
+            text, source, base_path = sys.stdin.read(), None, None
         else:
             path = Path(args.schema)
-            text, source = path.read_text(encoding="utf-8"), path.name
+            text, source, base_path = path.read_text(encoding="utf-8"), path.name, path
         code = generate(
             json.loads(text),
             root_name=args.root_name,
             snake_case=args.snake_case,
+            style=args.style,
+            formats=not args.no_formats,
+            base_path=base_path,
             source=source,
             template=args.template,
         )
-        if args.output_file == "-":
+        if args.check:
+            output = Path(args.output_file)
+            if not output.is_file() or output.read_text(encoding="utf-8") != code:
+                print(f"jsonschema2popo: {output} is not up to date", file=sys.stderr)
+                return 1
+        elif args.output_file == "-":
             sys.stdout.write(code)
         else:
             Path(args.output_file).write_text(code, encoding="utf-8")
